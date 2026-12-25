@@ -1,0 +1,144 @@
+<!doctype html>
+<!-- الكاتب: Kamal Sroor (https://github.com/kamalsroor1) -->
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>سواق بيتعلم</title>
+  <meta name="description" content="لعبة سباق فيها عربيات بتتعلم السواقة من الصفر بشبكة عصبية، وبتشوف بتفكر إزاي.">
+  <link rel="icon" href="assets/icon.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-mode="train">
+  <header>
+    <h1>سواق بيتعلم</h1>
+    <div class="seg" role="group" aria-label="الوضع" id="modes">
+      <button data-mode="train" aria-pressed="true">درّبه</button>
+      <button data-mode="watch" aria-pressed="false">اتفرج عليه</button>
+      <button data-mode="race" aria-pressed="false">سابقه</button>
+    </div>
+    <p class="score">نجح في <b id="score">0</b> من 10 مابات</p>
+    <button class="ghost" id="help-open">إزاي بيتعلم؟</button>
+  </header>
+  <nav class="maps" aria-label="المابات" id="maps"></nav>
+
+  <main>
+    <section class="play" aria-label="الحلبة">
+      <div>
+        <div class="hud train-only watch-too"><div class="big" id="h-title"></div><div id="h-mid"></div><div id="h-lap"></div><p class="banner" id="banner" hidden></p></div>
+        <div class="hud race-only">
+          <div class="big" id="r-pos">الأول</div>
+          <div>لفة <b id="r-lap">1</b> من 3</div>
+          <div><b id="r-time">0.0</b> ث</div>
+          <div><b id="r-speed">0</b> كم/س</div>
+        </div>
+      <div class="stage">
+        <canvas id="scene" aria-label="الحلبة والعربيات"></canvas>
+        <div class="result train-only" id="pass" hidden>
+          <h2 id="pass-title"></h2>
+          <p id="pass-text"></p>
+          <div class="row"><button class="primary" id="next"></button><button class="ghost" id="solo">اتفرج عليه لوحده</button><button class="ghost" id="stay">كمّل تدريب هنا</button></div>
+        </div>
+        <div class="count race-only" id="count" aria-live="assertive"></div>
+        <div class="result race-only" id="result" hidden>
+          <h2 id="res-title"></h2>
+          <p id="res-text"></p>
+          <button class="primary" id="again">سباق تاني</button>
+        </div>
+        <div class="pads race-only">
+          <div><button data-key="left" aria-label="شمال">◀</button><button data-key="right" aria-label="يمين">▶</button></div>
+          <div><button data-key="down" aria-label="فرامل">فرامل</button><button data-key="up" aria-label="بنزين">بنزين</button></div>
+        </div>
+      </div>
+
+      </div>
+
+      <div class="controls">
+        <button class="primary train-only watch-too" id="pause">وقّف</button>
+        <div class="field train-only watch-too"><span>السرعة</span>
+          <div class="seg" role="group" aria-label="سرعة التدريب" id="speeds">
+            <button data-speed="0.25" dir="ltr">¼×</button><button data-speed="0.5" dir="ltr">½×</button><button data-speed="1" dir="ltr" aria-pressed="true">1×</button><button data-speed="2" dir="ltr">2×</button><button data-speed="4" dir="ltr">4×</button><button data-speed="16" dir="ltr">16×</button><button data-speed="max" class="train-only">أقصى</button>
+          </div>
+        </div>
+        <div class="field"><span>الكاميرا</span>
+          <div class="seg" role="group" aria-label="الكاميرا" id="views">
+            <button data-view="angle" aria-pressed="true">بزاوية</button><button data-view="top">من فوق</button><button data-view="chase">ورا العربية</button>
+          </div>
+        </div>
+        <label class="field train-only"><span>قوة الطفرات <b id="mut-v"></b></span>
+          <input type="range" id="mutation" min="0.05" max="1" step="0.05" value="0.3"></label>
+        <button class="ghost danger train-only" id="reset">ابدأ من الصفر</button>
+        <div class="field race-only"><span>الخصم</span><div class="seg" role="group" aria-label="الخصم" id="rivals"></div></div>
+        <div class="field race-only"><span>سرعة اللعب</span>
+          <div class="seg" role="group" aria-label="سرعة اللعب" id="paces">
+            <button data-pace="0.5">بطيء</button><button data-pace="0.75" aria-pressed="true">متوسط</button><button data-pace="1">سريع</button>
+          </div>
+        </div>
+        <p class="keys race-only">سوق بالأسهم أو <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>، و<kbd>R</kbd> ترجّعك لنص الطريق</p>
+      </div>
+
+      <div class="learning">
+        <section class="panel">
+          <h2>بيتحسن قد إيه؟</h2>
+          <p class="sub">كام لفة قدر يكمّلها في وقت الجيل، والخط المقطّع نقلة لماب جديدة</p>
+          <div id="chart" class="chart"></div>
+          <details><summary>الأرقام في جدول</summary><div class="tbl"><table id="gens"><thead><tr><th>الجيل</th><th>الأحسن</th><th>المتوسط</th><th>كمّلوا لفة</th></tr></thead><tbody></tbody></table></div></details>
+        </section>
+        <section class="panel">
+          <h2>سجل التعلم</h2>
+          <ol id="log" class="log"></ol>
+        </section>
+      </div>
+    </section>
+
+    <aside class="panel mind" aria-label="عقل العربية">
+      <div class="who"><h2>جوه دماغ العربية الصفرا</h2><p class="sub" id="who"></p></div>
+      <div class="say"><p id="say"></p><p id="why"></p></div>
+      <canvas id="net" aria-label="الشبكة العصبية شغالة لايف"></canvas>
+      <div class="effects" id="effects"></div>
+      <p class="legend"><span><i class="plus"></i>بيزقّ يمين أو بنزين</span><span><i class="minus"></i>بيزقّ شمال أو فرامل</span></p>
+      <div class="toggles">
+        <label><input type="checkbox" id="t-rays" checked> الحساسات</label>
+        <label><input type="checkbox" id="t-trail" checked> خط السير</label>
+      </div>
+    </aside>
+  </main>
+
+  <dialog id="help">
+    <h2>إزاي بيتعلم؟</h2>
+    <p>محدش بيقول للعربية تسوق إزاي. فيه 60 عقل، كل واحد شبكة عصبية صغيرة بأرقام مختلفة، وبيتعلموا بالتجربة:</p>
+    <ol>
+      <li><b>بتشوف.</b> 7 حساسات بيقيسوا المسافة لحافة الطريق، ومعاهم سرعة العربية.</li>
+      <li><b>بتقرر.</b> الأرقام بتعدّي على 6 خلايا، وبيطلع قرارين: الدركسيون والبدال.</li>
+      <li><b>بتجرّب.</b> كل عربية بتسوق لحد ما الوقت يخلص أو تخبط. درجتها هي المسافة اللي قطعتها.</li>
+      <li><b>بتتطور.</b> الأحسن بس بيعدّي للجيل اللي بعده، ونسخ منه بتغييرات عشوائية صغيرة اسمها طفرات.</li>
+      <li><b>بتمتحن.</b> أحسن عقل بيبدأ من 5 أماكن مختلفة على الحلبة، ولازم الخمسة يكمّلوا لفة من غير خبط. لو سقط، الجيل اللي بعده بيتدرب من نفس المكان اللي وقع فيه. لو نجح، بينقل للماب اللي بعدها بنفس العقول.</li>
+    </ol>
+    <h3>جملة «هلف يمين عشان...» جاية منين؟</h3>
+    <p>من حساب على الشبكة نفسها. بنبدّل قراية كل حساس بمتوسطها المعتاد ونشوف القرار اتغير قد إيه. اللي بيغيّره أكتر هو السبب المكتوب.</p>
+    <h3>عايز تشوف عربية واحدة بس؟</h3>
+    <p>بعد ما يتدرب دوس «اتفرج عليه» فوق. أحسن عقل هيسوق لوحده.</p>
+    <h3>جرّب بنفسك</h3>
+    <ul>
+      <li>ابدأ من الصفر على «العلمين»، أصعب ماب، وقارن خد كام جيل عن لما وصلها بالترتيب.</li>
+      <li>علّي قوة الطفرات للآخر وشوف التعلم بيتلخبط إزاي.</li>
+      <li>دوس على أي عربية في الحلبة عشان تشوف دماغها هي.</li>
+    </ul>
+    <form method="dialog"><button class="primary">تمام</button></form>
+  </dialog>
+
+  <script src="lib/three.min.js"></script>
+  <script src="js/maps.js"></script>
+  <script src="js/track.js"></script>
+  <script src="js/car.js"></script>
+  <script src="js/brain.js"></script>
+  <script src="js/evolution.js"></script>
+  <script src="js/pretrained.js"></script>
+  <script src="js/colors.js"></script>
+  <script src="js/scene.js"></script>
+  <script src="js/world3d.js"></script>
+  <script src="js/scene3d.js"></script>
+  <script src="js/panels.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>
